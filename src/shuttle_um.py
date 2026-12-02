@@ -1,5 +1,6 @@
 """Calls standard GTFS functions to generate HTML rows for Shuttle-UM departures"""
 
+import bisect
 from typing import Optional
 from datetime import datetime
 from requests import Response
@@ -26,17 +27,20 @@ def get_shuttle_um_rows(
 
     rows = []
     if fully_sorted:
+        flattened: list[dict] = []
+        # flatten the 2D array into so that each route_id can appear multiple times
         for route_id, departures in fully_sorted:
-            max_depts = 2
-            dept_str = ""
-            for idx, dept in enumerate(departures[:max_depts]):
-                style_str = "rt" if dept["realtime"] else "sc"
-                comma_str = (
-                    ", " if idx + 1 < max_depts and idx + 1 < len(departures) else ""
+            for dept in departures:
+                bisect.insort_right(
+                    flattened,
+                    {"route_id": route_id, **dept},
+                    key=(lambda x: x["minutes_away"]),
                 )
-                dept_str += f'<span class="{style_str}">{dept["minutes_away"]}{comma_str}</span>'
+        for entry in flattened:
+            style_str = "rt" if entry["realtime"] else "sc"
             rows.append(
-                f'<div class="service-name">{route_id}</div><div>{dept_str}</div>'
+                f'<div class="service-name">{entry["route_id"]}</div><div>'
+                f'<span class="{style_str}">{entry["minutes_away"]}</span></div>'
             )
     else:  # No buses soon
         next_time = get_next_scheduled(gtfs_info, gtfs_sched, now)
