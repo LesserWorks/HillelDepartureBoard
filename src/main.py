@@ -164,9 +164,9 @@ def main():
         help="If systemctl commands should be allowed to run",
     )
     args = parser.parse_args()
-    marc_path = Path("../mdotmta_gtfs_marc")
+    marc_path = Path("./mdotmta_gtfs_marc")
     marc_static_gtfs_url = "https://feeds.mta.maryland.gov/gtfs/marc"
-    shuttle_um_path = Path("../shuttle_um_gtfs")
+    shuttle_um_path = Path("./shuttle_um_gtfs")
     shuttle_um_static_gtfs_url = (
         "https://feed.actionfigure.ai/university-of-maryland-shuttle-um.zip"
     )

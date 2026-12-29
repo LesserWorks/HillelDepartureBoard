@@ -95,7 +95,7 @@ def service_is_running(gtfs_info: dict, service_id: str, dt: date) -> bool:
     """Return True if the given service_id is running on the given date"""
     dates_for_service = gtfs_info.get("calendar_dates", {}).get(service_id, [])
     for service_entry in dates_for_service:
-        applies_date = datetime.strptime(service_entry["date"], "%Y%m%d")
+        applies_date = datetime.strptime(service_entry["date"], "%Y%m%d").date()
         # if found in calendar_dates, overrides other info
         if applies_date == dt:
             # 1 means service added, 2 is service removed
